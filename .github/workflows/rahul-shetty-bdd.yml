@@ -1,0 +1,60 @@
+name: Rahul Shetty BDD checkout
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "BDD_AUTOMATION FRAMEWORK/**"
+      - ".github/workflows/rahul-shetty-bdd.yml"
+  pull_request:
+    paths:
+      - "BDD_AUTOMATION FRAMEWORK/**"
+      - ".github/workflows/rahul-shetty-bdd.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checkout-e2e:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: "BDD_AUTOMATION FRAMEWORK/requirements.txt"
+
+      - name: Install BDD dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r "BDD_AUTOMATION FRAMEWORK/requirements.txt"
+
+      - name: Verify Chrome is available
+        run: google-chrome --version
+
+      - name: Run Rahul Shetty checkout scenario
+        env:
+          HEADLESS: "true"
+          RAHULSHETTY_PASSWORD: ${{ secrets.RAHULSHETTY_PASSWORD }}
+        run: >-
+          python -m pytest
+          -c "BDD_AUTOMATION FRAMEWORK/pytest.ini"
+          "BDD_AUTOMATION FRAMEWORK/steps/test_checkout.py"
+
+      - name: Upload failure report and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bdd-failure-report-${{ github.run_id }}
+          path: "BDD_AUTOMATION FRAMEWORK/test-results/"
+          if-no-files-found: warn
+          retention-days: 7

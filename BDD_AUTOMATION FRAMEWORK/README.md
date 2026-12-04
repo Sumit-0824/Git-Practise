@@ -19,3 +19,13 @@ while debugging.
 If a test fails, the suite saves a failure-only HTML summary and a screenshot
 for each failed test under `BDD_AUTOMATION FRAMEWORK\test-results\<run-id>\`.
 Successful runs do not create reports or screenshots.
+
+## GitHub Actions
+
+The workflow at `.github/workflows/rahul-shetty-bdd.yml` runs the checkout
+scenario on pushes to `main`, pull requests from this repository, and manual
+dispatch. Before running it, add a repository Actions secret named
+`RAHULSHETTY_PASSWORD` under **Settings → Secrets and variables → Actions**.
+The workflow uploads the HTML failure summary and screenshots as an artifact
+only when the job fails. Pull requests from forks are skipped because GitHub
+does not expose repository secrets to them.
