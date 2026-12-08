@@ -1,0 +1,7 @@
+{
+  "login_url": "https://practicetestautomation.com/practice-test-login/",
+  "valid_login": {
+    "username": "student",
+    "password": "Password123"
+  }
+}
